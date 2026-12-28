@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Alpine Glide: Endless December</title>
+<meta name="claude:search" content="Alpine Glide, a 3D browser ski game for phone and computer. Ski a timed 1,800 m day run from morning to northern lights, outrun an endless avalanche, or free ride while changing time, weather, wind, forest, trail and hills with sliders. Three tracks: December mountain, cherry blossom valley and glacier with ice caves. Low-poly mountains, downhill skiing, arcade.">
+<meta name="description" content="A free 3D ski game for phone and computer. Three tracks: a December mountain, a cherry blossom valley and a blue glacier. Outrun an avalanche, or reshape the mountain yourself.">
+<meta name="theme-color" content="#14284b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Alpine Glide: Endless December">
+<meta property="og:description" content="Free 3D ski game. Play in your browser, phone or computer. Then reshape the mountain yourself.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Alpine Glide">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<style>@media(max-width:520px) and (orientation:portrait){#s-menu header{padding-top:44px}}</style>
+</head>
+<body class="menu">
+<div id="stage"></div>
+<div id="white"></div>
+
+<div id="hud" aria-hidden="true">
+  <div class="h-score"><b id="h-score">0</b><span id="h-combo"></span></div>
+  <div class="h-mid">
+    <div class="track" id="h-track"><i id="h-fill"></i><em id="h-dot"></em></div>
+    <div class="h-zone" id="h-zone"></div>
+  </div>
+  <div class="h-speed"><b id="h-speed">0</b> km/h</div>
+</div>
+<div class="corner" id="corner">
+  <button class="ic" id="b-mtn" aria-label="Shape the mountain"><svg viewBox="0 0 24 24"><path d="M2 20 9 7l4 7 3-4 6 10z"/></svg></button>
+  <button class="ic" id="b-pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</div>
+<div id="toast" role="status"></div>
+<div id="pops"></div>
+
+<div id="touch" aria-hidden="true">
+  <div id="joy"><i id="knob"></i></div>
+  <div class="tbtns">
+    <div class="tb small" id="t-tuck">Tuck</div>
+    <div class="tb" id="t-jump">Jump</div>
+  </div>
+</div>
+<div id="keys"><kbd>←</kbd><kbd>→</kbd> steer <kbd>Space</kbd> jump, again in the air for a trick <kbd>↓</kbd> tuck</div>
+
+<section id="s-menu" class="screen">
+  <header>
+    <h1>Alpine<br>Glide</h1>
+    <p id="m-line"></p>
+  </header>
+  <div class="tools"><a class="ic" id="all-games" href="../index.html" style="width:auto;padding:0 14px;color:var(--cream);text-decoration:none;font-weight:700;font-size:16px;white-space:nowrap">All games</a><button class="ic" id="m-sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M17 9a4 4 0 0 1 0 6"/><path class="x" d="m17 9 4 6m0-6-4 6"/></svg></button><button class="ic" id="m-full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+  <nav>
+    <div id="m-tracks" role="group" aria-label="Track"></div>
+    <div id="m-lock" hidden></div>
+    <div id="m-modes">
+    <button class="run" data-mode="run"><span class="mk blue"></span><span><b>Day Run</b><small id="m-run"></small></span><u id="best-run"></u></button>
+    <button class="run" data-mode="endless"><span class="mk black"></span><span><b>Avalanche</b><small>Endless. Stay ahead of the snow</small></span><u id="best-endless"></u></button>
+    <button class="run" data-mode="free"><span class="mk green"></span><span><b>Free Ride</b><small>Shape the mountain as you ski</small></span></button>
+    <div id="m-custom" hidden><span>Your own mountain is on, so bests aren't saved.</span><button id="m-reset">Use the original</button></div>
+    <div class="diff"><div class="seg" role="group" aria-label="Difficulty"><button id="d-easy">Easy</button><button id="d-real">Real</button></div><span id="m-diff"></span></div>
+    </div>
+  </nav>
+</section>
+
+<section id="s-pause" class="screen card" hidden>
+  <div class="sheet">
+    <h2>Paused</h2>
+    <button class="main" id="p-resume">Keep skiing</button>
+    <button class="ghost" id="p-mtn">Shape the mountain</button>
+    <button class="ghost" id="p-retry">Start again</button>
+    <button class="ghost" id="p-sound">Sound on</button>
+    <button class="ghost" id="p-menu">Main menu</button>
+  </div>
+</section>
+
+<section id="s-end" class="screen card" hidden>
+  <div class="sheet">
+    <div id="e-medal"></div>
+    <h2 id="e-title">Finish</h2>
+    <p id="e-sub"></p>
+    <div class="big"><b id="e-score">0</b><span id="e-best"></span></div>
+    <dl id="e-stats"></dl>
+    <button class="ghost next" id="e-next" hidden></button>
+    <button class="main" id="e-again">Ski again</button>
+    <div class="row"><button class="ghost" id="e-share">Share</button><button class="ghost" id="e-menu">Main menu</button></div>
+  </div>
+</section>
+
+<aside id="panel" hidden aria-label="Shape the mountain">
+  <div class="p-head"><h2>Shape the mountain</h2><button class="main" id="pn-close">Done</button></div>
+  <div class="p-body">
+    <div class="chips" id="presets"></div>
+    <div class="sl" id="sliders"></div>
+    <div class="row"><button class="ghost" id="pn-reset">Reset all</button><button class="ghost" id="pn-share">Copy link to this mountain</button></div>
+  </div>
+</aside>
+<div id="fail" hidden>This game needs WebGL 3D graphics, and this browser has it switched off. Try the latest Chrome, Safari, Edge or Firefox.</div>
+
+<script src="lib/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
